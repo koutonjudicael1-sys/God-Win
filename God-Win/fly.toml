@@ -1,0 +1,40 @@
+# ==================================================================
+# Baromètre — déploiement sur Fly.io
+#
+#   # 1. Installer flyctl : https://fly.io/docs/flyctl/install/
+#   # 2. fly auth login
+#   # 3. fly launch --no-deploy        (associe l'app au projet Fly)
+#   # 4. fly volume create barometre_data --size 1 --region par
+#   # 5. fly secrets set SESSION_SECRET="<64 caractères>" \
+#   #                    ADMIN_EMAIL="admin@exemple.fr" \
+#   #                    ADMIN_PASSWORD="<mot de passe fort>"
+#   # 6. fly deploy
+#   # → https://barometre.fly.dev  (HTTPS automatique)
+#
+# L'allocation gratuite Fly.io couvre : 1 machine 256 Mo toujours
+# allumée + 3 Go de volume persistant → 0 €/mois, 24 h/24.
+# ==================================================================
+
+app = "barometre"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  TRUST_PROXY = "1"        # Fly gère le HTTPS : cookie Secure + limites de débit correctes
+  # SESSION_SECRET / ADMIN_EMAIL / ADMIN_PASSWORD → fly secrets set (jamais ici)
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  # Toujours allumé : ne jamais éteindre la machine (sinon l'enquête
+  # serait injoignable la nuit)
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+# Données SQLite persistées (base + secret de session)
+[[mounts]]
+  source = "barometre_data"
+  destination = "/app/data"

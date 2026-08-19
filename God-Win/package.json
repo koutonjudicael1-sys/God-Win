@@ -1,0 +1,30 @@
+{
+  "name": "barometre-sante-mentale",
+  "version": "1.0.0",
+  "description": "Baromètre de la santé mentale des étudiants — enquête anonyme avec espace admin, score de bien-être, i18n FR/EN et thème clair/sombre.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "create-admin": "node scripts/create-admin.js",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "tunnel:install": "bash scripts/install-cloudflared.sh",
+    "tunnel:setup": "bash scripts/setup-tunnel.sh",
+    "tunnel:login": "node scripts/run-tunnel.js tunnel login",
+    "tunnel:run": "node scripts/run-tunnel.js tunnel run barometre"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0"
+  },
+  "license": "MIT"
+}

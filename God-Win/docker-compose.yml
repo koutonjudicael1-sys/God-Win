@@ -1,0 +1,35 @@
+# ==================================================================
+# Baromètre — déploiement de production avec Docker Compose
+#
+#   cp .env.example .env    # puis renseignez SESSION_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+#   docker compose up -d
+#
+# Le port n'est exposé QUE sur localhost : le public accède au site
+# via Cloudflare Tunnel (HTTPS + protection), jamais directement.
+# ==================================================================
+
+services:
+  barometre:
+    build: .
+    container_name: barometre
+    restart: unless-stopped
+    # Localhost uniquement — exposé au monde via Cloudflare Tunnel.
+    # Pour un accès direct (non recommandé), remplacez par "3000:3000".
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+      # Requis derrière le tunnel/proxy pour la confiance du schéma HTTPS
+      TRUST_PROXY: "1"
+      # 64 caractères aléatoires — GÉNÉREZ-LE, ne le réutilisez pas :
+      #   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+      SESSION_SECRET: ${SESSION_SECRET:?Définissez SESSION_SECRET dans .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Définissez ADMIN_EMAIL dans .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Définissez ADMIN_PASSWORD dans .env}
+    volumes:
+      # Persistance : base SQLite + secret de session
+      - barometre-data:/app/data
+    # La healthcheck du Dockerfile est héritée automatiquement
+
+volumes:
+  barometre-data:
