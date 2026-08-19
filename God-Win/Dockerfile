@@ -25,7 +25,7 @@ EXPOSE 3000
 
 # Le volume des données (base SQLite + secret de session) doit être
 # monté ici :  docker run -v barometre-data:/app/data ...
-VOLUME ["/app/data"]
+#VOLUME ["/app/data"]
 
 # L'entrypoint redonne les droits sur /app/data (le volume monté est
 # possédé par root sur les plateformes cloud), puis lance l'application.
