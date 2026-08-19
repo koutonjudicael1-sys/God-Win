@@ -19,6 +19,7 @@ COPY scripts ./scripts
 
 # Utilisateur non-root (fourni par l'image officielle node)
 RUN mkdir -p /app/data && chown -R node:node /app
+RUN chmod +x /app/scripts/docker-entrypoint.sh
 USER node
 
 EXPOSE 3000
